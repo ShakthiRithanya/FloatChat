@@ -1,0 +1,40 @@
+Error: Client error '404 Not Found' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyA4o93uf1OSFmHNJJoJkA4qiXlNqHF7Y4I'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+Response: {
+  "error": {
+    "code": 404,
+    "message": "models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.",
+    "status": "NOT_FOUND"
+  }
+}
+
+Error: Client error '404 Not Found' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyA4o93uf1OSFmHNJJoJkA4qiXlNqHF7Y4I'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+Response: {
+  "error": {
+    "code": 404,
+    "message": "models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.",
+    "status": "NOT_FOUND"
+  }
+}
+
+Error: Client error '404 Not Found' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyA4o93uf1OSFmHNJJoJkA4qiXlNqHF7Y4I'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+Response: {
+  "error": {
+    "code": 404,
+    "message": "models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.",
+    "status": "NOT_FOUND"
+  }
+}
+
+Error: Client error '404 Not Found' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyA4o93uf1OSFmHNJJoJkA4qiXlNqHF7Y4I'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+Response: {
+  "error": {
+    "code": 404,
+    "message": "models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.",
+    "status": "NOT_FOUND"
+  }
+}
+

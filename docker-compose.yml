@@ -1,0 +1,140 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: floatchat_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-floatchat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-floatchat_password}
+      POSTGRES_DB: ${POSTGRES_DB:-floatchat_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U floatchat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - floatchat_network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: floatchat_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - floatchat_network
+
+  # Ollama LLM Server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: floatchat_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - floatchat_network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: floatchat_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://floatchat:floatchat_password@postgres:5432/floatchat_db
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - floatchat_network
+    restart: unless-stopped
+
+  # Streamlit Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: floatchat_frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    networks:
+      - floatchat_network
+    restart: unless-stopped
+
+  # Data Pipeline Worker (Optional)
+  data_worker:
+    build:
+      context: ./data_pipeline
+      dockerfile: Dockerfile
+    container_name: floatchat_data_worker
+    environment:
+      - DATABASE_URL=postgresql://floatchat:floatchat_password@postgres:5432/floatchat_db
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./data_pipeline:/app
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - floatchat_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  floatchat_network:
+    driver: bridge
